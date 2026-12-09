@@ -38,6 +38,20 @@
 - [Engenharia de Software](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%205/SOFT)
 - [Sistemas Operacionais](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%205/SOP)
 
+## Fase 6
+- [BAN](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%206/BAN)
+- [IHC](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%206/IHC)
+- [PES](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%206/PES)
+- [PIM](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%206/PIM)
+- [REC](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%206/REC)
+- [TEC](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%206/TEC)
+
+## Fase 7
+- [IAR](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%207/IAR)
+- [ODAW](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%207/ODAW)
+- [OPRP](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%207/OPRP)
+- [SDI](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%207/SDI)
+
 ## Links Importantes
 
 - [Anotações EDA2](https://rianvalcanaia.github.io/BCC_Udesc/EDA2/)
