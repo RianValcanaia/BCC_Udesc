@@ -1,0 +1,43 @@
+\begin{thebibliography}{}
+
+\bibitem[Fawcett 2006]{fawcett2006}
+Fawcett, T. (2006).
+\newblock An introduction to {ROC} analysis.
+\newblock {\em Pattern Recognition Letters}, 27(8):861--874.
+
+\bibitem[Kingma and Ba 2015]{kingma2015}
+Kingma, D.~P. and Ba, J. (2015).
+\newblock Adam: a method for stochastic optimization.
+\newblock In {\em International Conference on Learning Representations (ICLR)}.
+
+\bibitem[McCulloch and Pitts 1943]{mcculloch1943}
+McCulloch, W.~S. and Pitts, W. (1943).
+\newblock A logical calculus of the ideas immanent in nervous activity.
+\newblock {\em Bulletin of Mathematical Biophysics}, 5(4):115--133.
+
+\bibitem[Nair and Hinton 2010]{nair2010}
+Nair, V. and Hinton, G.~E. (2010).
+\newblock Rectified linear units improve restricted {Boltzmann} machines.
+\newblock In {\em Proceedings of the 27th International Conference on Machine Learning (ICML)}, pages 807--814.
+
+\bibitem[Northcutt et~al. 2021]{northcutt2021}
+Northcutt, C., Jiang, L., and Chuang, I. (2021).
+\newblock Confident learning: estimating uncertainty in dataset labels.
+\newblock {\em Journal of Artificial Intelligence Research}, 70:1373--1411.
+
+\bibitem[Rumelhart et~al. 1986]{rumelhart1986}
+Rumelhart, D.~E., Hinton, G.~E., and Williams, R.~J. (1986).
+\newblock Learning representations by back-propagating errors.
+\newblock {\em Nature}, 323:533--536.
+
+\bibitem[Tieleman and Hinton 2012]{tieleman2012}
+Tieleman, T. and Hinton, G. (2012).
+\newblock Lecture 6.5 -- {RMSprop}: divide the gradient by a running average of its recent magnitude.
+\newblock COURSERA: Neural Networks for Machine Learning.
+
+\bibitem[Wilson 1972]{wilson1972}
+Wilson, D.~L. (1972).
+\newblock Asymptotic properties of nearest neighbor rules using edited data.
+\newblock {\em IEEE Transactions on Systems, Man, and Cybernetics}, 2(3):408--421.
+
+\end{thebibliography}

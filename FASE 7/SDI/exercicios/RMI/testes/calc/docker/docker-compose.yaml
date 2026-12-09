@@ -1,0 +1,28 @@
+name: calc
+services:
+  server:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.server
+    networks:
+      net:
+        ipv4_address: 172.100.100.2
+
+  client:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.client
+    depends_on:
+      - server
+    stdin_open: true
+    tty: true
+    networks:
+      net:
+        ipv4_address: 172.100.100.3
+
+networks:
+  net:
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.100.100.0/28

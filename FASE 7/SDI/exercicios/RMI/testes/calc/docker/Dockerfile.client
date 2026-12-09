@@ -1,0 +1,8 @@
+FROM eclipse-temurin:21-jdk
+
+WORKDIR /client
+
+COPY calculadora.java calculadoraClient.java ./
+RUN javac *.java
+
+CMD ["java", "calculadoraClient", "172.100.100.2"]

@@ -1,0 +1,192 @@
+Flat profile:
+
+Each sample counts as 0.01 seconds.
+  %   cumulative   self              self     total           
+ time   seconds   seconds    calls  ns/call  ns/call  name    
+ 28.80      9.96     9.96 262384608    37.96    37.96  std::complex<float>::__rep() const
+ 13.66     14.69     4.72 82023542    57.61    94.56  std::complex<float>& std::complex<float>::operator*=<float>(std::complex<float> const&)
+ 12.42     18.98     4.29 47770124    89.91   201.41  std::complex<float> std::operator+<float>(std::complex<float> const&, std::complex<float> const&)
+ 11.63     23.00     4.02 76752335    52.38   138.40  float std::abs<float>(std::complex<float> const&)
+ 11.25     26.89     3.89 98262611    39.59   118.52  std::complex<float> std::operator*<float>(std::complex<float> const&, std::complex<float> const&)
+  8.96     29.99     3.10 80077090    38.71    38.71  std::__complex_abs(float _Complex)
+  5.67     31.95     1.96                             mandel_thread(void*)
+  5.49     33.85     1.90 75996340    25.00    70.09  std::complex<float>& std::complex<float>::operator+=<float>(std::complex<float> const&)
+  2.08     34.57     0.72 87399904     8.24     8.24  std::complex<float>::complex(float, float)
+  0.03     34.58     0.01                             main
+
+ %         the percentage of the total running time of the
+time       program used by this function.
+
+cumulative a running sum of the number of seconds accounted
+ seconds   for by this function and those listed above it.
+
+ self      the number of seconds accounted for by this
+seconds    function alone.  This is the major sort for this
+           listing.
+
+calls      the number of times this function was invoked, if
+           this function is profiled, else blank.
+
+ self      the average number of milliseconds spent in this
+ms/call    function per call, if this function is profiled,
+	   else blank.
+
+ total     the average number of milliseconds spent in this
+ms/call    function and its descendents per call, if this
+	   function is profiled, else blank.
+
+name       the name of the function.  This is the minor sort
+           for this listing. The index shows the location of
+	   the function in the gprof listing. If the index is
+	   in parenthesis it shows where it would appear in
+	   the gprof listing if it were to be printed.
+
+Copyright (C) 2012-2024 Free Software Foundation, Inc.
+
+Copying and distribution of this file, with or without modification,
+are permitted in any medium without royalty provided the copyright
+notice and this notice are preserved.
+
+		     Call graph (explanation follows)
+
+
+granularity: each sample hit covers 4 byte(s) for 0.03% of 34.58 seconds
+
+index % time    self  children    called     name
+                                                 <spontaneous>
+[1]    100.0    1.96   32.61                 mandel_thread(void*) [1]
+                3.89    7.76 98262611/98262611     std::complex<float> std::operator*<float>(std::complex<float> const&, std::complex<float> const&) [2]
+                4.02    6.60 76752335/76752335     float std::abs<float>(std::complex<float> const&) [3]
+                4.29    5.33 47770124/47770124     std::complex<float> std::operator+<float>(std::complex<float> const&, std::complex<float> const&) [5]
+                0.72    0.00 87399904/87399904     std::complex<float>::complex(float, float) [9]
+-----------------------------------------------
+                3.89    7.76 98262611/98262611     mandel_thread(void*) [1]
+[2]     33.7    3.89    7.76 98262611         std::complex<float> std::operator*<float>(std::complex<float> const&, std::complex<float> const&) [2]
+                4.72    3.03 82023542/82023542     std::complex<float>& std::complex<float>::operator*=<float>(std::complex<float> const&) [6]
+-----------------------------------------------
+                4.02    6.60 76752335/76752335     mandel_thread(void*) [1]
+[3]     30.7    4.02    6.60 76752335         float std::abs<float>(std::complex<float> const&) [3]
+                3.50    0.00 92276777/262384608     std::complex<float>::__rep() const [4]
+                3.10    0.00 80077090/80077090     std::__complex_abs(float _Complex) [8]
+-----------------------------------------------
+                3.03    0.00 79845130/262384608     std::complex<float>& std::complex<float>::operator*=<float>(std::complex<float> const&) [6]
+                3.43    0.00 90262701/262384608     std::complex<float>& std::complex<float>::operator+=<float>(std::complex<float> const&) [7]
+                3.50    0.00 92276777/262384608     float std::abs<float>(std::complex<float> const&) [3]
+[4]     28.8    9.96    0.00 262384608         std::complex<float>::__rep() const [4]
+-----------------------------------------------
+                4.29    5.33 47770124/47770124     mandel_thread(void*) [1]
+[5]     27.8    4.29    5.33 47770124         std::complex<float> std::operator+<float>(std::complex<float> const&, std::complex<float> const&) [5]
+                1.90    3.43 75996340/75996340     std::complex<float>& std::complex<float>::operator+=<float>(std::complex<float> const&) [7]
+-----------------------------------------------
+                4.72    3.03 82023542/82023542     std::complex<float> std::operator*<float>(std::complex<float> const&, std::complex<float> const&) [2]
+[6]     22.4    4.72    3.03 82023542         std::complex<float>& std::complex<float>::operator*=<float>(std::complex<float> const&) [6]
+                3.03    0.00 79845130/262384608     std::complex<float>::__rep() const [4]
+-----------------------------------------------
+                1.90    3.43 75996340/75996340     std::complex<float> std::operator+<float>(std::complex<float> const&, std::complex<float> const&) [5]
+[7]     15.4    1.90    3.43 75996340         std::complex<float>& std::complex<float>::operator+=<float>(std::complex<float> const&) [7]
+                3.43    0.00 90262701/262384608     std::complex<float>::__rep() const [4]
+-----------------------------------------------
+                3.10    0.00 80077090/80077090     float std::abs<float>(std::complex<float> const&) [3]
+[8]      9.0    3.10    0.00 80077090         std::__complex_abs(float _Complex) [8]
+-----------------------------------------------
+                0.72    0.00 87399904/87399904     mandel_thread(void*) [1]
+[9]      2.1    0.72    0.00 87399904         std::complex<float>::complex(float, float) [9]
+-----------------------------------------------
+                                                 <spontaneous>
+[10]     0.0    0.01    0.00                 main [10]
+-----------------------------------------------
+
+ This table describes the call tree of the program, and was sorted by
+ the total amount of time spent in each function and its children.
+
+ Each entry in this table consists of several lines.  The line with the
+ index number at the left hand margin lists the current function.
+ The lines above it list the functions that called this function,
+ and the lines below it list the functions this one called.
+ This line lists:
+     index	A unique number given to each element of the table.
+		Index numbers are sorted numerically.
+		The index number is printed next to every function name so
+		it is easier to look up where the function is in the table.
+
+     % time	This is the percentage of the `total' time that was spent
+		in this function and its children.  Note that due to
+		different viewpoints, functions excluded by options, etc,
+		these numbers will NOT add up to 100%.
+
+     self	This is the total amount of time spent in this function.
+
+     children	This is the total amount of time propagated into this
+		function by its children.
+
+     called	This is the number of times the function was called.
+		If the function called itself recursively, the number
+		only includes non-recursive calls, and is followed by
+		a `+' and the number of recursive calls.
+
+     name	The name of the current function.  The index number is
+		printed after it.  If the function is a member of a
+		cycle, the cycle number is printed between the
+		function's name and the index number.
+
+
+ For the function's parents, the fields have the following meanings:
+
+     self	This is the amount of time that was propagated directly
+		from the function into this parent.
+
+     children	This is the amount of time that was propagated from
+		the function's children into this parent.
+
+     called	This is the number of times this parent called the
+		function `/' the total number of times the function
+		was called.  Recursive calls to the function are not
+		included in the number after the `/'.
+
+     name	This is the name of the parent.  The parent's index
+		number is printed after it.  If the parent is a
+		member of a cycle, the cycle number is printed between
+		the name and the index number.
+
+ If the parents of the function cannot be determined, the word
+ `<spontaneous>' is printed in the `name' field, and all the other
+ fields are blank.
+
+ For the function's children, the fields have the following meanings:
+
+     self	This is the amount of time that was propagated directly
+		from the child into the function.
+
+     children	This is the amount of time that was propagated from the
+		child's children to the function.
+
+     called	This is the number of times the function called
+		this child `/' the total number of times the child
+		was called.  Recursive calls by the child are not
+		listed in the number after the `/'.
+
+     name	This is the name of the child.  The child's index
+		number is printed after it.  If the child is a
+		member of a cycle, the cycle number is printed
+		between the name and the index number.
+
+ If there are any cycles (circles) in the call graph, there is an
+ entry for the cycle-as-a-whole.  This entry shows who called the
+ cycle (as parents) and the members of the cycle (as children.)
+ The `+' recursive calls entry shows the number of function calls that
+ were internal to the cycle, and the calls entry for each member shows,
+ for that member, how many times it was called from other members of
+ the cycle.
+
+Copyright (C) 2012-2024 Free Software Foundation, Inc.
+
+Copying and distribution of this file, with or without modification,
+are permitted in any medium without royalty provided the copyright
+notice and this notice are preserved.
+
+Index by function name
+
+   [1] mandel_thread(void*)    [7] std::complex<float>& std::complex<float>::operator+=<float>(std::complex<float> const&) [5] std::complex<float> std::operator+<float>(std::complex<float> const&, std::complex<float> const&)
+   [4] std::complex<float>::__rep() const [8] std::__complex_abs(float _Complex) [10] main
+   [9] std::complex<float>::complex(float, float) [3] float std::abs<float>(std::complex<float> const&)
+   [6] std::complex<float>& std::complex<float>::operator*=<float>(std::complex<float> const&) [2] std::complex<float> std::operator*<float>(std::complex<float> const&, std::complex<float> const&)

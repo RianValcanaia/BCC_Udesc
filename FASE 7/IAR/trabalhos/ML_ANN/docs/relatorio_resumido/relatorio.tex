@@ -1,0 +1,370 @@
+\documentclass[12pt]{article}
+
+\usepackage{sbc-template}
+\usepackage{graphicx,url}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage{amsmath,amssymb}
+\usepackage{float}
+\usepackage{array}
+\usepackage{tikz}
+\usetikzlibrary{positioning,arrows.meta,calc}
+
+\sloppy
+
+% versão resumida do relatório (até 10 páginas); as figuras e tabelas são cópias de ../relatorio
+
+\definecolor{azul}{HTML}{2A78D6}
+\definecolor{azulclaro}{HTML}{EAF2FC}
+\definecolor{laranja}{HTML}{EB6834}
+\definecolor{laranjaclaro}{HTML}{FDEEE7}
+\definecolor{cinza}{HTML}{52514E}
+\tikzset{
+  etapa/.style={draw=azul, fill=azulclaro, rounded corners=2pt, text width=#1, align=center,
+                font=\scriptsize, inner sep=2.5pt},
+  etapa/.default=11cm,
+  dados/.style={etapa=#1, draw=laranja, fill=laranjaclaro},
+  dados/.default=11cm,
+  seta/.style={-{Stealth[length=1.6mm]}, semithick, draw=cinza},
+}
+
+\title{Classificação com Redes Neurais Multilayer Perceptron}
+
+\author{André Luiz Correa Filho\inst{1} Rian Carlos Valcanaia\inst{1}}
+
+\address{Ciência da Computação -- Universidade do Estado de Santa Catarina (UDESC)\\
+    Disciplina de Inteligência Artificial
+}
+
+\begin{document}
+
+\maketitle
+
+\begin{resumo}
+  Este relatório apresenta redes neurais \textit{Multilayer Perceptron} (MLP) em
+  Keras para duas bases de classificação. Na base R15 (600 amostras, 15 classes), uma
+  rede com uma camada oculta de 6 neurônios acertou todo o teste em 15 sementes. Na
+  base binária (10\,000 amostras, 62\% das linhas com faltantes), a rede 14--8--4--1
+  obteve $0{,}813\pm0{,}002$ de acurácia e 0,887 de AUC no teste; outros modelos
+  ficaram na mesma faixa, o que indica que o limite de $\approx$83\% vem dos dados.
+\end{resumo}
+
+% ==================================================================================
+\section{Introdução}
+
+O \textit{perceptron} de múltiplas camadas (MLP) é uma rede neural em que cada
+neurônio de uma camada se liga a todos os da camada seguinte; com camadas ocultas e
+ativações não lineares, ela aprende fronteiras de decisão complexas, e os pesos são
+ajustados por retropropagação do erro. O objetivo deste trabalho
+é aplicar uma MLP a duas bases de classificação supervisionada, seguindo as etapas de
+entendimento do problema, análise exploratória, tratamento de faltantes,
+escalonamento, separação, construção da rede, treinamento, validação e avaliação
+final. Nas duas bases, os dados foram divididos em 70\% para treino, 15\% para
+validação e 15\% para teste, de forma estratificada e antes de qualquer tratamento,
+e todo o pré-processamento foi ajustado só no treino. O trabalho usou Python, com
+scikit-learn e TensorFlow/Keras.
+
+% ==================================================================================
+\section{Base R15}\label{sec:r15}
+
+\subsection{Dados e metodologia}
+
+A base R15 tem 600 amostras, dois atributos numéricos (\texttt{x1} e \texttt{x2}) e
+15 classes com 40 amostras cada, sem faltantes nem duplicatas. Os grupos são
+compactos (Figura~\ref{fig:r15disp}): o desvio dentro das classes é 0,30 e os centros
+mais próximos estão a 1,66, cerca de 5,5 desvios. O critério do intervalo
+interquartil (IQR) marca 24 valores dentro das classes, mas só um passa de 3 desvios
+da própria classe, então todos foram mantidos. A Figura~\ref{fig:r15pipe} resume o
+pipeline.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[c]{0.40\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figuras/r15_dispersao.png}
+\caption{Base R15, colorida pela classe.}
+\label{fig:r15disp}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.57\linewidth}
+\centering
+\begin{tikzpicture}[node distance=1.6mm]
+\node[dados=7.6cm] (e0) {\textbf{Base R15}\\ 600 amostras $\times$ (\texttt{x1}, \texttt{x2}, \texttt{classe})};
+\node[etapa=7.6cm, below=of e0] (e1) {\textbf{Entendimento}\\ 15 classes; rótulos convertidos para 0--14};
+\node[etapa=7.6cm, below=of e1] (e2) {\textbf{Análise exploratória}\\ dispersão, \textit{boxplots} por classe, correlação};
+\node[etapa=7.6cm, below=of e2] (e5) {\textbf{Separação}\\ 70/15/15 estratificada (420/90/90)};
+\node[etapa=7.6cm, below=of e5] (e4) {\textbf{Escalonamento}\\ \texttt{StandardScaler} ajustado no treino};
+\node[etapa=7.6cm, below=of e4] (e6) {\textbf{MLP}\\ 2 $\to$ oculta ReLU $\to$ 15 \textit{softmax}};
+\node[etapa=7.6cm, below=of e6] (e7) {\textbf{Treinamento e validação}\\ hiperparâmetros, curvas, \textit{early stopping}};
+\node[etapa=7.6cm, below=of e7] (e9) {\textbf{Avaliação final}\\ teste, fronteira de decisão, 15 sementes};
+\foreach \a/\b in {e0/e1,e1/e2,e2/e5,e5/e4,e4/e6,e6/e7,e7/e9}
+  \draw[seta] (\a) -- (\b);
+\end{tikzpicture}
+\caption{Pipeline da base R15.}
+\label{fig:r15pipe}
+\end{minipage}
+\end{figure}
+
+A saída tem 15 neurônios com \textit{softmax}, que devolve uma probabilidade por
+classe, e a perda é a entropia cruzada categórica. Foram testados o otimizador (SGD,
+Adam e RMSprop), a taxa de aprendizado (0,1 e 0,01), o número de neurônios (2 a 8) e
+de camadas (1 e 2), o \textit{batch} (16 a 128) e a regularização L2. Como quase todas
+as redes acertaram toda a validação, a escolha usou a perda de validação média e
+máxima em 10 sementes, que mede a confiança das previsões. A melhor configuração foi
+\textbf{RMSprop, lr 0,01, uma camada oculta de 6 neurônios com ReLU, \textit{batch} 32
+e \textit{early stopping} com paciência 30} (Figura~\ref{fig:r15rede}), com 123
+parâmetros.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.48\linewidth]{figuras/r15_rede.png}
+\caption{MLP final da base R15 (2--6--15).}
+\label{fig:r15rede}
+\end{figure}
+
+\subsection{Resultados}
+
+As curvas de treino e validação descem juntas (Figura~\ref{fig:r15curvas}), sem sinal
+de sobreajuste. A acurácia de validação chega a 1 nas primeiras 30 épocas, e a de
+treino para em 0,995 (418 de 420): as duas amostras erradas têm o rótulo de uma
+classe, mas estão dentro do grupo vizinho.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/r15_curvas.png}
+\caption{R15: perda (escala logarítmica) e acurácia de treino e validação.}
+\label{fig:r15curvas}
+\end{figure}
+
+No teste, a rede acertou as 90 amostras, com precisão, sensibilidade, especificidade
+e valor preditivo negativo iguais a 1 em todas as classes. Retreinada com 15 sementes
+sorteadas, ela acertou as 90 amostras em todas as execuções. A fronteira de decisão
+(Figura~\ref{fig:r15front}) passa pelos espaços vazios entre os grupos. Como os
+grupos estão bem separados, a dificuldade da base esteve só em escolher entre redes
+que empatavam: com 2 ou 3 neurônios a rede não separou as 15 regiões de forma estável,
+e o lr 0,1 oscilou entre sementes, enquanto o 0,01 foi estável.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.58\linewidth]{figuras/r15_fronteira.png}
+\caption{R15: regiões atribuídas pela rede e amostras de teste.}
+\label{fig:r15front}
+\end{figure}
+
+% ==================================================================================
+\section{Base binária}\label{sec:bin}
+
+\subsection{Dados}
+
+A base tem 10\,000 amostras, 5\,000 de cada classe (\texttt{target} 0 ou 1), com 10
+atributos numéricos, um categórico (\texttt{environment}: \textit{cold}, \textit{mild}
+ou \textit{hot}) e um identificador, descartado. A análise exploratória mostrou:
+\begin{itemize}
+  \item \textbf{Faltantes em todas as colunas} (4\% a 15\%), espalhados: 62,3\% das
+    linhas têm algum faltante, e a ausência não indica a classe (taxa de
+    \texttt{target}~$=1$ entre 0,47 e 0,51).
+  \item \textbf{Blocos de valores extremos} em cinco colunas, separados do resto da
+    distribuição (Figura~\ref{fig:hist}), e \textbf{saturação} de
+    \texttt{measurement\_e} nos limites 42 e 58.
+  \item \textbf{Relação com a classe:} as maiores correlações com o \texttt{target} são
+    de \texttt{measurement\_g} (0,34), \texttt{sensor\_a} (0,33) e \texttt{sensor\_b}
+    ($-0{,}24$); quatro colunas têm correlação próxima de zero
+    (Figura~\ref{fig:corr}).
+\end{itemize}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.8\linewidth]{figuras/bin_histogramas.png}
+\caption{Base binária: histogramas dos atributos numéricos.}
+\label{fig:hist}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.55\linewidth]{figuras/bin_correlacao.png}
+\caption{Base binária: matriz de correlação entre os atributos numéricos e o \texttt{target}.}
+\label{fig:corr}
+\end{figure}
+
+\subsection{Metodologia}
+
+A Figura~\ref{fig:binpipe} resume o pipeline. Os blocos extremos foram tratados como
+erro de leitura e convertidos em faltantes, com o limite de cada ponta no maior
+intervalo vazio entre valores consecutivos do treino. Como remover as linhas com
+faltantes descartaria 62\% da base, os valores foram imputados: os numéricos passam
+pelo \texttt{StandardScaler} e pelo \texttt{KNNImputer} com 5 vizinhos, que preenche
+cada faltante com a média das 5 amostras do treino mais parecidas, e o
+\texttt{environment} recebe a categoria \texttt{unknown} e é codificado em
+\textit{one-hot}. Isso dá 14 entradas.
+
+\begin{figure}[H]
+\centering
+\begin{tikzpicture}[node distance=1.6mm]
+\node[dados] (e0) {\textbf{Base binária}\\ 10\,000 amostras $\times$ (10 numéricos, \texttt{environment}, \texttt{target})};
+\node[etapa, below=of e0] (e1) {\textbf{Entendimento e análise exploratória}\\ faltantes, blocos extremos, saturação, \textit{boxplots}, correlação};
+\node[etapa, below=of e1] (e5) {\textbf{Separação}\\ 70/15/15 estratificada (7\,000/1\,500/1\,500)};
+\node[etapa, below=of e5] (blk) {\textbf{Tratamento e escalonamento} (ajustados só no treino)\\ blocos extremos $\to$ faltantes};
+\node[etapa=5.2cm, anchor=north west, minimum height=0.85cm] (num) at ($(blk.south west)+(0,-3.5mm)$)
+  {\textbf{10 numéricos}\\ \texttt{StandardScaler} $\to$ \texttt{KNNImputer} ($k=5$)};
+\node[etapa=5.2cm, anchor=north east, minimum height=0.85cm] (cat) at ($(blk.south east)+(0,-3.5mm)$)
+  {\textbf{\texttt{environment}}\\ faltante $\to$ \texttt{unknown} $\to$ \textit{one-hot}};
+\node[dados, anchor=north] (ent) at ($(num.south -| blk.south)+(0,-3.5mm)$) {\textbf{14 entradas} sem faltantes};
+\node[etapa, below=of ent] (e6) {\textbf{MLP}\\ 14 $\to$ ocultas ReLU $\to$ 1 sigmoide; entropia cruzada binária};
+\node[etapa, below=of e6] (e7) {\textbf{Treinamento e validação}\\ hiperparâmetros com várias sementes, curvas, \textit{early stopping}};
+\node[etapa, below=of e7] (e9) {\textbf{Avaliação final}\\ métricas, matriz de confusão, ROC, 10 sementes};
+\foreach \a/\b in {e0/e1,e1/e5,e5/blk,ent/e6,e6/e7,e7/e9}
+  \draw[seta] (\a) -- (\b);
+\draw[seta] (num.north |- blk.south) -- (num.north);
+\draw[seta] (cat.north |- blk.south) -- (cat.north);
+\draw[seta] (num.south) -- (num.south |- ent.north);
+\draw[seta] (cat.south) -- (cat.south |- ent.north);
+\end{tikzpicture}
+\caption{Pipeline da base binária.}
+\label{fig:binpipe}
+\end{figure}
+
+A saída tem um neurônio com sigmoide, que devolve a probabilidade de
+\texttt{target}~$=1$ (a classe prevista é 1 quando ela passa de 0,5), e a perda é a
+entropia cruzada binária. Foram testados a forma de imputação (mediana, iterativa e
+KNN), o número de camadas (1 a 4) e de neurônios (2 a 32), o otimizador (SGD, Adam e
+RMSprop), a taxa de aprendizado (0,01 e 0,001), o \textit{batch} (32 e 64), a
+regularização L2 e a redução da taxa de aprendizado ao estacionar
+(ReduceLROnPlateau), sempre com várias sementes. A melhor configuração foi
+\textbf{imputação KNN e rede 14--8--4--1 com ReLU (161 parâmetros), RMSprop com lr
+0,01, \textit{batch} 64, ReduceLROnPlateau e \textit{early stopping} com paciência 50}
+(Figura~\ref{fig:binrede}), com acurácia de validação de $0{,}829\pm0{,}003$ em 10
+sementes.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.66\linewidth]{figuras/bin_rede.png}
+\caption{MLP final da base binária (14--8--4--1).}
+\label{fig:binrede}
+\end{figure}
+
+\subsection{Resultados}
+
+A Figura~\ref{fig:bincurvas} mostra as curvas de um treino estendido da rede final. A
+perda de validação cai rápido nas primeiras 20 épocas e se estabiliza perto de 0,405.
+Na melhor época (208), a acurácia é de 0,833 no treino e 0,831 na validação. Depois
+dela, a perda de treino continua caindo em degraus, a cada redução da taxa de
+aprendizado, mas a de validação não acompanha: é o início do sobreajuste, que o
+\textit{early stopping} evita ao restaurar os pesos da melhor época.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/bin_curvas.png}
+\caption{Base binária: perda e acurácia de treino e validação da rede final.}
+\label{fig:bincurvas}
+\end{figure}
+
+Nesse treino, a rede acertou 1\,223 das 1\,500 amostras de teste (acurácia de
+0,815), com os erros divididos quase igualmente entre falsos positivos (141) e falsos
+negativos (136) (Figura~\ref{fig:cm}). A AUC foi de 0,90 na validação e 0,89 no teste
+(Figura~\ref{fig:roc}).
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[t]{0.42\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figuras/bin_confusao.png}
+\caption{Matriz de confusão no teste.}
+\label{fig:cm}
+\end{minipage}\hfill
+\begin{minipage}[t]{0.52\linewidth}
+\centering
+\includegraphics[width=\linewidth]{figuras/bin_roc.png}
+\caption{Curvas ROC na validação e no teste.}
+\label{fig:roc}
+\end{minipage}
+\end{figure}
+
+Para medir a variação da inicialização, a rede final foi retreinada com 10 sementes
+sorteadas (Tabela~\ref{tab:teste}). A acurácia de teste foi $0{,}813\pm0{,}002$, e
+todas as métricas ficaram entre 0,80 e 0,83, equilibradas entre as classes. O teste
+ficou 1,5 ponto percentual abaixo da validação: a validação foi usada em todas as
+escolhas, o que a torna um pouco otimista, e com 1\,500 amostras o erro-padrão da
+acurácia é de cerca de 1 ponto.
+
+\begin{table}[H]
+\centering
+\caption{Base binária: métricas de teste da rede final em 10 sementes.}
+\label{tab:teste}
+\footnotesize
+\input{tabelas/teste_seeds.tex}
+\end{table}
+
+\subsection{Análise}
+
+\begin{table}[H]
+\centering
+\caption{Base binária: diagnóstico com outros modelos (scikit-learn), na validação.}
+\label{tab:outros}
+\footnotesize
+\begin{tabular}{@{}lccc@{}}
+\hline
+\textbf{Modelo} & \textbf{Acurácia treino} & \textbf{Acurácia val.} & \textbf{AUC val.}\\
+\hline
+Regressão logística & 0,788 & 0,790 & 0,871\\
+KNN ($k=25$) & 0,820 & 0,804 & 0,878\\
+\textit{Random forest} & 0,966 & 0,798 & 0,875\\
+\textit{Gradient boosting} & 0,913 & 0,813 & 0,890\\
+MLP grande (256, 256, 256) & 0,874 & 0,815 & 0,900\\
+MLP pequena (4) & 0,825 & 0,820 & 0,896\\
+\hline
+\end{tabular}
+\end{table}
+
+Todos os testes ficaram entre 0,80 e 0,83 de acurácia de validação, e as evidências
+indicam que esse limite vem dos dados, e não da rede:
+\begin{itemize}
+  \item \textbf{Outros modelos param no mesmo ponto} (Tabela~\ref{tab:outros}); a
+    \textit{random forest} chega a 0,966 no treino sem melhorar a validação.
+  \item \textbf{Os modelos erram as mesmas amostras:} 157 das 1\,500 amostras de
+    validação foram erradas por cinco modelos diferentes, cerca de 60\% dos erros da
+    MLP. Nelas, 63\% dos vizinhos mais próximos são da classe oposta, contra 21\% nas
+    amostras acertadas, o que sugere rótulos ruidosos ou classes misturadas.
+  \item \textbf{Mais capacidade só decora o ruído:} sem \textit{early stopping}, redes
+    com 3 camadas de 128 neurônios chegaram a 1,000 no treino e caíram para 0,776 na
+    validação. A rede final, com treino e validação a 0,2 ponto de distância, não
+    sofre de sobreajuste nem de subajuste.
+  \item \textbf{O que mais ajudou foi o tratamento dos dados:} trocar a mediana pela
+    imputação KNN e marcar os blocos extremos como faltantes levou a validação de 0,818
+    para 0,829, enquanto as demais escolhas mudaram a acurácia em décimos de ponto.
+\end{itemize}
+
+% ==================================================================================
+\section{Conclusão}\label{sec:conc}
+
+A Tabela~\ref{tab:comp} resume os dois casos. O mesmo pipeline levou a resultados
+muito diferentes, e a diferença vem das bases. No R15, as classes estão separadas por
+espaços vazios, e uma rede de 123 parâmetros acertou todo o teste. Na base binária, as
+classes se sobrepõem: o tratamento dos faltantes e dos blocos extremos foi o que mais
+pesou, e a rede 14--8--4--1 chegou a $0{,}813\pm0{,}002$ de acurácia no teste, perto do
+limite que outros modelos também atingiram. Em bases ruidosas, avaliar com várias
+sementes foi essencial, porque as diferenças entre configurações ficaram da ordem da
+variação da inicialização.
+
+\begin{table}[H]
+\centering
+\caption{Resumo das duas bases.}
+\label{tab:comp}
+\footnotesize
+\begin{tabular}{@{}p{3.6cm}p{4.2cm}p{6.2cm}@{}}
+\hline
+ & \textbf{R15} & \textbf{Binária}\\
+\hline
+Amostras / atributos / classes & 600 / 2 / 15 & 10\,000 / 11 / 2\\
+Faltantes & nenhum & 62,3\% das linhas\\
+Tratamento & escalonamento & blocos $\to$ faltantes, KNN, \textit{one-hot}, escalonamento\\
+Rede final & 2--6--15 (123 parâmetros) & 14--8--4--1 (161 parâmetros)\\
+Otimizador & RMSprop, lr 0,01, batch 32 & RMSprop, lr 0,01, batch 64, ReduceLROnPlateau\\
+Acurácia de validação & 0,989 a 1,000 & $0{,}828\pm0{,}003$\\
+Acurácia de teste & 1,000 (15 sementes) & $0{,}813\pm0{,}002$ (10 sementes)\\
+\hline
+\end{tabular}
+\end{table}
+
+\bibliographystyle{sbc}
+
+\end{document}

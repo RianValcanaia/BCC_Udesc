@@ -1,0 +1,12 @@
+FROM eclipse-temurin:21-jdk
+
+WORKDIR /server
+
+COPY calculadora.java calculadoraServent.java calculadoraServer.java ./
+RUN javac *.java
+
+# registry: 667
+# calc: 6666
+EXPOSE 6666 6667
+
+CMD ["java", "-Djava.rmi.server.hostname=172.100.100.2", "calculadoraServer"]
