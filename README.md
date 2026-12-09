@@ -39,18 +39,18 @@
 - [Sistemas Operacionais](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%205/SOP)
 
 ## Fase 6
-- [BAN](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%206/BAN)
-- [IHC](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%206/IHC)
-- [PES](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%206/PES)
-- [PIM](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%206/PIM)
-- [REC](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%206/REC)
-- [TEC](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%206/TEC)
+- [Banco de Dados II](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%206/BAN2)
+- [Interação Humano Computador](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%206/IHC)
+- [Pesquisa Operacional](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%206/PES)
+- [Processamento de Imagem](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%206/PIM)
+- [Redes de Computadores](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%206/REC)
+- [Teoria da Computação](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%206/TEC)
 
 ## Fase 7
-- [IAR](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%207/IAR)
-- [ODAW](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%207/ODAW)
-- [OPRP](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%207/OPRP)
-- [SDI](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%207/SDI)
+- [Inteligência Artificial](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%207/IAR)
+- [Optativa em Desenvolvimento Web](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%207/ODAW)
+- [Optativa em Programação Paralela](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%207/OPRP)
+- [Sistemas Distribuídos](https://github.com/RianValcanaia/BCC_Udesc/tree/main/FASE%207/SDI)
 
 ## Links Importantes
 
